@@ -324,7 +324,7 @@ html[data-tx-theme=dark] #contact-form .button{background:#e6ebe5;color:#172d32}
 #contact-form .consent{display:flex;align-items:flex-start;gap:14px;margin:22px 0 20px}
 #contact-form .consent input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:28px;height:28px;min-height:0!important;max-height:28px;margin:1px 0 0!important;padding:0!important;border:2.5px solid var(--ink)!important;border-radius:8px!important;background-color:transparent!important;cursor:pointer;position:relative;transition:border-color .2s ease,transform .12s ease}
 #contact-form .consent input[type=checkbox]::before{content:"";position:absolute;left:6px;top:11px;width:3px;height:0;border-radius:2px;background:var(--blue);transform:rotate(45deg);transform-origin:top center}
-#contact-form .consent input[type=checkbox]::after{content:"";position:absolute;left:9px;top:2px;width:3px;height:0;border-radius:2px;background:var(--blue);transform:rotate(-45deg);transform-origin:bottom center}
+#contact-form .consent input[type=checkbox]::after{content:"";position:absolute;left:11.7px;top:1.7px;width:3px;height:0;border-radius:2px;background:var(--blue);transform:rotate(45deg);transform-origin:bottom center}
 #contact-form .consent input[type=checkbox]:checked{border-color:var(--blue)!important}
 #contact-form .consent input[type=checkbox]:checked::before{animation:txcb-short .16s ease-out forwards}
 #contact-form .consent input[type=checkbox]:checked::after{animation:txcb-long .22s ease-out .14s forwards}
