@@ -322,8 +322,10 @@ html[data-tx-theme=dark] #contact-form .button{background:#e6ebe5;color:#172d32}
 .article-contact #contact-form .form-fallback a.button{display:flex;align-items:center;justify-content:center;gap:10px;width:auto;text-decoration:none;border-radius:999px;min-height:54px;padding:0 22px;margin-top:0;font-size:17px}
 
 #contact-form .consent{display:flex;align-items:flex-start;gap:14px;margin:22px 0 20px}
-#contact-form .consent input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:28px;height:28px;min-height:0!important;max-height:28px;margin:1px 0 0!important;padding:0!important;border:2.8px solid var(--ink)!important;border-radius:6px!important;background-color:transparent!important;cursor:pointer;position:relative;transition:border-color .2s ease}
+#contact-form .consent input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:28px;height:28px;min-height:0!important;max-height:28px;margin:1px 0 0!important;padding:0!important;border:2px solid var(--rule)!important;border-radius:4px!important;background-color:transparent!important;box-shadow:none!important;cursor:pointer;position:relative;transition:border-color .2s ease}
 #contact-form .consent input[type=checkbox]:checked{border-color:var(--blue)!important}
+#contact-form .consent input[type=checkbox]:focus{box-shadow:none!important;border-color:var(--rule)!important}
+#contact-form .consent input[type=checkbox]:checked:focus{border-color:var(--blue)!important}
 #contact-form .consent{position:relative}
 #contact-form .consent .consent-draw{position:absolute;top:1px;inset-inline-start:0;width:28px;height:28px;pointer-events:none;color:var(--blue)}
 #contact-form .consent .consent-draw path{stroke-width:2;stroke-dasharray:92;stroke-dashoffset:92;transition:stroke-dashoffset .6s ease}
