@@ -323,7 +323,7 @@ html[data-tx-theme=dark] #contact-form .button{background:#e6ebe5;color:#172d32}
 
 #contact-form .consent{display:flex;align-items:flex-start;gap:14px;margin:22px 0 20px}
 #contact-form .consent input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:28px;height:28px;min-height:0!important;max-height:28px;margin:1px 0 0!important;padding:0!important;border:2.8px solid var(--ink)!important;border-radius:6px!important;background-color:transparent!important;cursor:pointer;position:relative;transition:border-color .2s ease}
-#contact-form .consent input[type=checkbox]::after{content:"";position:absolute;box-sizing:border-box;top:20.2px;left:-9px;width:20px;height:40px;background:var(--blue);clip-path:polygon(45% 0,45% 0,45% 0,45% 0,45% 0,45% 0,45% 0);transform:rotate(-135deg);transform-origin:11px 0}
+#contact-form .consent input[type=checkbox]::after{content:"";position:absolute;box-sizing:border-box;top:-10px;left:-4px;width:36px;height:40px;background:var(--blue);clip-path:polygon(36.1% 71.2%,36.1% 71.2%,36.1% 71.2%,36.1% 71.2%,36.1% 71.2%,36.1% 71.2%)}
 #contact-form .consent input[type=checkbox]:checked{border-color:var(--blue)!important}
 #contact-form .consent input[type=checkbox]:checked::after{animation:txcb-bolt .62s ease forwards}
 #contact-form .consent input[type=checkbox]:active{transform:scale(.9)}
@@ -336,5 +336,5 @@ html[data-tx-theme=dark] #contact-form .button{background:#e6ebe5;color:#172d32}
 html[data-tx-theme=dark] #contact-form .consent input[type=checkbox]{border-color:#e6ebe5!important}
 html[data-tx-theme=dark] #contact-form .consent input[type=checkbox]:checked{border-color:#9ccfff!important}
 html[data-tx-theme=dark] #contact-form .consent input[type=checkbox]::after{background:#9ccfff}
-@media (prefers-reduced-motion:reduce){#contact-form .consent input[type=checkbox]{transition:none!important}#contact-form .consent input[type=checkbox]:checked::after{animation:none!important;clip-path:polygon(45% 0,10% 52.5%,37.5% 52.5%,25% 100%,90% 40%,57.5% 40%,70% 0)}}
-@keyframes txcb-bolt{0%{clip-path:polygon(45% 0,45% 0,45% 0,45% 0,45% 0,45% 0,45% 0)}29%{clip-path:polygon(45% 0,10% 52.5%,37.5% 52.5%,37.5% 52.5%,37.5% 52.5%,37.5% 52.5%,70% 0)}45%{clip-path:polygon(45% 0,10% 52.5%,37.5% 52.5%,37.5% 52.5%,37.5% 52.5%,37.5% 52.5%,70% 0)}100%{clip-path:polygon(45% 0,10% 52.5%,37.5% 52.5%,25% 100%,90% 40%,57.5% 40%,70% 0)}}
+@media (prefers-reduced-motion:reduce){#contact-form .consent input[type=checkbox]{transition:none!important}#contact-form .consent input[type=checkbox]:checked::after{animation:none!important;clip-path:polygon(49.5% 44.7%,36.1% 71.2%,78.0% 38.2%,61.8% 31.5%,75.3% 5.0%,38.0% 40.0%)}}
+@keyframes txcb-bolt{0%{clip-path:polygon(36.1% 71.2%,36.1% 71.2%,36.1% 71.2%,36.1% 71.2%,36.1% 71.2%,36.1% 71.2%)}29%{clip-path:polygon(49.5% 44.7%,36.1% 71.2%,78.0% 38.2%,61.8% 31.5%,61.8% 31.5%,61.8% 31.5%)}45%{clip-path:polygon(49.5% 44.7%,36.1% 71.2%,78.0% 38.2%,61.8% 31.5%,61.8% 31.5%,61.8% 31.5%)}100%{clip-path:polygon(49.5% 44.7%,36.1% 71.2%,78.0% 38.2%,61.8% 31.5%,75.3% 5.0%,38.0% 40.0%)}}
