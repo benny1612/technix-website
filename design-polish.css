@@ -242,11 +242,14 @@ html:not([data-tx-theme=dark]) body.tx-article .cta h2,html:not([data-tx-theme=d
 .tx-fab-opt{display:inline-flex;align-items:center;gap:8px;border-radius:50px;padding:11px 18px;font-weight:700;font-size:15px;text-decoration:none;color:#fcfcf8;box-shadow:0 8px 22px #172d3247,0 0 0 1px #fcfcf840;opacity:0;visibility:hidden;transform:translateY(10px) scale(.92);pointer-events:none;transition:opacity .28s,transform .28s cubic-bezier(.2,.7,.2,1),visibility .28s}
 .tx-fab-opt svg{width:18px;height:18px;flex:0 0 18px}
 .tx-fab-wa{background:#172d32}.tx-fab-wa svg{fill:currentColor}
-.tx-fab-call{background:#285e82}.tx-fab-call svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tx-fab-call{background:#285e82}.tx-fab-form{background:#fcfcf8;color:#172d32;box-shadow:0 8px 22px #172d3247,0 0 0 1px #172d3233}
+.tx-fab-form svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tx-fab.open .tx-fab-form{transition-delay:0s}
+.tx-fab-call svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tx-fab.open .tx-fab-opt{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 .tx-fab.open .tx-fab-call{transition-delay:.04s}.tx-fab.open .tx-fab-wa{transition-delay:.1s}
 .tx-fab-main{position:relative;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;color:#fcfcf8;background:linear-gradient(135deg,#285e82,#172d32);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px #285e8273,0 0 0 1px #fcfcf840}
-.tx-fab-main svg{width:27px;height:27px;fill:currentColor;transition:transform .3s}
+.tx-fab-main svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
 .tx-fab.open .tx-fab-main svg{transform:scale(.88)}
 .tx-fab-main::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #285e8299;animation:txfabpulse 2.8s ease-out infinite;pointer-events:none}
 .tx-fab-main:focus-visible,.tx-fab-opt:focus-visible{outline:3px solid #d9a07f;outline-offset:3px}
