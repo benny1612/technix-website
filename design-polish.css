@@ -248,10 +248,10 @@ html:not([data-tx-theme=dark]) body.tx-article .cta h2,html:not([data-tx-theme=d
 .tx-fab-call svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tx-fab.open .tx-fab-opt{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 .tx-fab.open .tx-fab-call{transition-delay:.04s}.tx-fab.open .tx-fab-wa{transition-delay:.1s}
-.tx-fab-main{position:relative;width:68px;height:68px;border-radius:50%;border:0;cursor:pointer;color:#fcfcf8;background:#99462b;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px #99462b66,0 0 0 1px #fcfcf840;animation:txfabhop 12s ease-in-out 4s infinite}
+.tx-fab-main{position:relative;width:68px;height:68px;border-radius:50%;border:0;cursor:pointer;color:#fcfcf8;background:#99462b;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px #99462b66;animation:txfabhop 12s ease-in-out 4s infinite}
 .tx-fab-main svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
 .tx-fab.open .tx-fab-main svg{transform:scale(.88)}
-.tx-fab-main::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #d9a07f;pointer-events:none}
+
 .tx-fab.open .tx-fab-main,.tx-fab-main:hover,.tx-fab-main:focus-visible{animation:none}
 .tx-fab-main:focus-visible,.tx-fab-opt:focus-visible{outline:3px solid #d9a07f;outline-offset:3px}
 @keyframes txfabhop{0%,88%,100%{transform:none}91%{transform:translateY(-12px)}94%{transform:translateY(0)}96.5%{transform:translateY(-4px)}98.5%{transform:none}}
