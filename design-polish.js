@@ -86,12 +86,15 @@
  if(!wa||!call)return;
  const waIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1l-.9 1.2c-.2.2-.3.2-.6.1-1.6-.8-2.7-1.5-3.8-3.3-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6A12 12 0 1 0 12 0z"/></svg>';
  const callIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+ const formIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4.5 8 7.5 5.5L19.5 8"/></svg>';
+ const mainIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17H5.5A2.5 2.5 0 0 1 3 14.5v-8A2.5 2.5 0 0 1 5.5 4z"/><path d="M12.8 7.5 9.5 12h2.5l-.8 3.5 3.3-4.5h-2.5z"/></svg>';
  const box=document.createElement('div');box.className='tx-fab';
- box.innerHTML='<a class="tx-fab-opt tx-fab-call" href="'+call.getAttribute('href')+'">'+callIcon+'חייגו עכשיו</a><a class="tx-fab-opt tx-fab-wa" href="'+wa.getAttribute('href')+'" rel="noopener">'+waIcon+'וואטסאפ</a><button class="tx-fab-main" type="button" aria-expanded="false" aria-label="פתיחת אפשרויות יצירת קשר">'+waIcon+'</button>';
+ box.innerHTML='<a class="tx-fab-opt tx-fab-form" href="/#contact">'+formIcon+'השאירו פרטים בטופס</a><a class="tx-fab-opt tx-fab-call" href="'+call.getAttribute('href')+'">'+callIcon+'חייגו עכשיו</a><a class="tx-fab-opt tx-fab-wa" href="'+wa.getAttribute('href')+'" rel="noopener">'+waIcon+'וואטסאפ</a><button class="tx-fab-main" type="button" aria-expanded="false" aria-label="פתיחת אפשרויות יצירת קשר">'+mainIcon+'</button>';
  document.body.appendChild(box);
  const main=box.querySelector('.tx-fab-main');
  const set=open=>{box.classList.toggle('open',open);main.setAttribute('aria-expanded',String(open));main.setAttribute('aria-label',open?'סגירת אפשרויות יצירת קשר':'פתיחת אפשרויות יצירת קשר');};
  main.addEventListener('click',e=>{e.stopPropagation();set(!box.classList.contains('open'));});
+ box.querySelector('.tx-fab-form').addEventListener('click',()=>set(false));
  document.addEventListener('click',e=>{if(!box.contains(e.target))set(false);});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('open')){set(false);main.focus();}});
 })();
