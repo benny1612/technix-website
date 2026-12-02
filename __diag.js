@@ -41,4 +41,24 @@ setTimeout(function(){
 },3000);
 })();
 
-/* no-op: retrigger preview build */
+/* v2: why did the inline script not run on the failing device */
+setTimeout(function(){
+  var d=document.getElementById('tx-diag'); if(!d) return;
+  function log(k,v){var p=document.createElement('div');p.textContent=k+': '+v;d.appendChild(p);}
+  var scripts=[].slice.call(document.querySelectorAll('script'));
+  var inline=scripts.filter(function(s){return !s.src;});
+  log('scripts total',scripts.length+' inline='+inline.length);
+  inline.forEach(function(s,i){
+    var t=s.textContent||''; var cs=0; for(var j=0;j<t.length;j++) cs=(cs+ t.charCodeAt(j))%1000000007;
+    log('inline['+i+'] len='+t.length+' sum='+cs,'"'+t.replace(/\s+/g,' ').slice(0,60)+'"');
+  });
+  var csp=document.querySelector('meta[http-equiv="Content-Security-Policy" i]');
+  log('csp-meta',csp?csp.content:'none');
+  log('htmlLen',document.documentElement.outerHTML.length);
+  try{
+    var s2=document.createElement('script');
+    s2.textContent='window.__dynInline=(window.__dynInline||0)+1;';
+    document.body.appendChild(s2);
+    setTimeout(function(){log('dynInline(expect 1)',String(window.__dynInline));},300);
+  }catch(err){log('dynInline THROW',err.name+' '+err.message);}
+},1200);
