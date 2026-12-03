@@ -379,3 +379,6 @@ html[data-tx-theme=dark] .site-header .header-phone::after{background:var(--blue
 @media(prefers-reduced-motion:reduce){.site-header .header-phone::after,.site-header .header-phone:hover::after,.site-header .header-phone:focus-visible::after{transition:none!important}.site-header .header-phone:hover::before,.site-header .header-phone:focus-visible::before{animation:none}}
 
 .site-header .header-phone::after,html[data-tx-theme=dark] .site-header .header-phone::after{left:auto;right:0}
+
+.site-header .header-phone::after,html[data-tx-theme=dark] .site-header .header-phone::after{padding:0}
+.site-header .header-phone:hover::after,.site-header .header-phone:focus-visible::after{padding:0 54px 0 20px}
