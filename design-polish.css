@@ -364,3 +364,9 @@ html[data-tx-theme=dark] .site-header .header-phone::after{background:var(--blue
 
 /* Mobile: header call button stays hidden (the bottom contact bar already has call) */
 @media(max-width:1150px){.site-header{grid-template-columns:1fr auto}.site-header .header-actions,.js .site-header .header-actions{display:none}.site-header .menu-button,.js .site-header .menu-button{grid-column:2}}
+
+/* Header call button: number opens out to the left of the round button on hover and keyboard focus */
+.site-header .header-phone::before{position:relative;z-index:2}
+.site-header .header-phone::after,html[data-tx-theme=dark] .site-header .header-phone::after{content:"058-7060190";position:absolute;top:0;right:0;inset-inline-end:auto;z-index:1;box-sizing:border-box;width:48px;height:48px;padding:0 54px 0 0;overflow:hidden;border-radius:999px;background:inherit;color:var(--paper);direction:ltr;text-align:left;white-space:nowrap;font-size:14px;font-weight:700;line-height:48px;opacity:0;visibility:hidden;transform:none;pointer-events:none;transition:width .22s ease,padding .22s ease,opacity .15s ease,visibility .22s}
+.site-header .header-phone:hover::after,.site-header .header-phone:focus-visible::after{width:168px;padding:0 54px 0 20px;opacity:1;visibility:visible;transform:none}
+@media(prefers-reduced-motion:reduce){.site-header .header-phone::after{transition:none}}
