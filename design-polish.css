@@ -382,3 +382,11 @@ html[data-tx-theme=dark] .site-header .header-phone::after{background:var(--blue
 
 .site-header .header-phone::after,html[data-tx-theme=dark] .site-header .header-phone::after{padding:0}
 .site-header .header-phone:hover::after,.site-header .header-phone:focus-visible::after{padding:0 54px 0 20px}
+
+/* Contrast fixes: form placeholders and dark-theme article contact form */
+html #contact-form input::placeholder,html #contact-form textarea::placeholder{color:#566a63;opacity:1}
+html[data-tx-theme=dark] #contact-form input::placeholder,html[data-tx-theme=dark] #contact-form textarea::placeholder,html[data-tx-theme=dark] .article-contact #contact-form input::placeholder,html[data-tx-theme=dark] .article-contact #contact-form textarea::placeholder{color:#9aa8b8;opacity:1}
+html[data-tx-theme=dark] .article-contact h2,html[data-tx-theme=dark] .article-contact #contact-form label,html[data-tx-theme=dark] .article-contact #contact-form .consent,html[data-tx-theme=dark] .article-contact #contact-form .consent a,html[data-tx-theme=dark] .article-contact #contact-form input,html[data-tx-theme=dark] .article-contact #contact-form textarea{color:#e8edf2}
+html[data-tx-theme=dark] .article-contact #contact-form .form-note,html[data-tx-theme=dark] .article-contact #contact-form .form-note a{color:#b9c4d0}
+html[data-tx-theme=dark] .article-contact #contact-form .button{background:#e6ebe5;color:#172d32}
+html[data-tx-theme=dark] .article-contact #contact-form .consent-sub{color:#b9c4d0}
