@@ -50,7 +50,7 @@ export default {async fetch(request,env) {
   const path=url.pathname;
   // Redirect the old workers.dev address to the real domain only once the owner has switched ALLOWED_ORIGIN to it. Branch previews (other hosts) are never redirected.
   if(url.hostname===OLD_HOST&&env.ALLOWED_ORIGIN===SITE&&!path.startsWith('/api/'))return Response.redirect(SITE+path+url.search,301);
-  if(request.method==='GET'){const st=seoStatic(path);if(st)return st}
+  if(request.method==='GET'||request.method==='HEAD'){const st=seoStatic(path);if(st)return st}
   if(path!=='/api/lead')return serveAsset(request,env);
   // Order: inactive (503) before method, so an unconfigured site answers honestly.
   if(env.LEAD_DELIVERY_ENABLED!=='true')return reply(503,'inactive');
