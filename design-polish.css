@@ -377,3 +377,5 @@ html[data-tx-theme=dark] .site-header .header-phone::after{background:var(--blue
 .site-header .header-phone:hover::before,.site-header .header-phone:focus-visible::before{animation:txcallring .9s ease-in-out}
 @keyframes txcallring{0%,100%{transform:rotate(0)}12%{transform:rotate(-16deg)}24%{transform:rotate(14deg)}36%{transform:rotate(-11deg)}48%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}72%{transform:rotate(0)}}
 @media(prefers-reduced-motion:reduce){.site-header .header-phone::after,.site-header .header-phone:hover::after,.site-header .header-phone:focus-visible::after{transition:none!important}.site-header .header-phone:hover::before,.site-header .header-phone:focus-visible::before{animation:none}}
+
+.site-header .header-phone::after,html[data-tx-theme=dark] .site-header .header-phone::after{left:auto;right:0}
