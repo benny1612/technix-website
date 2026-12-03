@@ -1,0 +1,19 @@
+/* 404 page: lamp swinging on a cord, its light moves with it. Site palette, no inner card. */
+.nf{position:relative;overflow:hidden;min-height:min(80vh,680px);background:var(--ink);color:var(--paper);display:grid;justify-items:center;align-content:end;text-align:center;padding:300px 24px 72px;isolation:isolate}
+.nf-swing{position:absolute;top:0;left:50%;width:0;height:0;transform-origin:50% 0;animation:nf-swing 4.4s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+.nf-cord{position:absolute;left:-1px;top:0;width:2px;height:150px;background:#8ea3a3}
+.nf-shade{position:absolute;left:-46px;top:150px;width:92px;height:54px;background:var(--orange);clip-path:polygon(24% 0,76% 0,100% 100%,0 100%);border-radius:6px}
+.nf-bulb{position:absolute;left:-15px;top:196px;width:30px;height:30px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 28px 12px rgba(255,226,150,.7),0 0 90px 36px rgba(255,226,150,.3)}
+.nf-cone{position:absolute;left:-300px;top:206px;width:600px;height:560px;background:linear-gradient(to bottom,rgba(255,226,150,.38),rgba(255,226,150,.12) 55%,rgba(255,226,150,0));clip-path:polygon(43% 0,57% 0,100% 100%,0 100%)}
+.nf-copy{position:relative;z-index:1;display:grid;justify-items:center;gap:10px;max-width:640px}
+.nf-code{margin:0;font-size:clamp(88px,15vw,160px);line-height:1;letter-spacing:-.04em;color:#f0b36b}
+.nf h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.3;color:var(--paper)}
+.nf-text{margin:0;font-size:19px;color:#d3ddd8;max-width:28em}
+.nf-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+.nf .nf-actions .button.nf-btn{background:var(--paper);color:var(--ink);border:1px solid var(--paper)}
+.nf .nf-actions .button.nf-btn-alt{background:transparent;color:var(--paper);border:1px solid var(--paper)}
+.nf .nf-actions .button:hover{background:#fff;color:var(--ink)}
+.nf .nf-actions .button:focus-visible{outline:3px solid #f0b36b;outline-offset:4px}
+@keyframes nf-swing{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@media(max-width:600px){.nf{min-height:600px;padding:250px 20px 56px}.nf-cord{height:110px}.nf-shade{top:110px;width:76px;left:-38px;height:46px}.nf-bulb{top:152px;width:26px;height:26px;left:-13px}.nf-cone{top:160px;left:-210px;width:420px;height:480px}.nf-text{font-size:17px}@keyframes nf-swing{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}}
+@media(prefers-reduced-motion:reduce){.nf-swing{animation:none;transform:rotate(-6deg)}}
