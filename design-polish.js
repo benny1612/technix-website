@@ -211,6 +211,7 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  // A lit front follows the scroll along the axis; each icon draws once when the front reaches its node.
  const axis=rail.querySelector('.tx-circuit-services');
  const lit=new Set();
+ const nudged=new Set();
  let litRaf=0;
  function nodeReached(item,front,vertical,axisRect){
   const n=item.querySelector('.tx-node').getBoundingClientRect();
@@ -227,7 +228,14 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   const start=r.top+14,len=Math.max(r.height-14,1);
   const frac=Math.max(0,Math.min(1,(front-start)/len));
   axis.style.setProperty('--tx-lit-frac',frac.toFixed(4));
-  railItems.forEach(i=>{if(!lit.has(i)&&nodeReached(i,front,true,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
+  railItems.forEach(i=>{
+   if(!lit.has(i)&&nodeReached(i,front,true,r)){lit.add(i);i.classList.add('is-lit');trace(i);}
+   if(!nudged.has(i)){
+    const link=i.querySelector('.service-article-link');
+    if(link){const lr=link.getBoundingClientRect();
+     if(front>=lr.top+lr.height/2){nudged.add(i);link.classList.remove('tx-arrow-nudge');void link.offsetWidth;link.classList.add('tx-arrow-nudge');}}
+   }
+  });
  }
  const queueLit=()=>{if(!litRaf)litRaf=requestAnimationFrame(updateLit);};
  window.addEventListener('scroll',queueLit,{passive:true});

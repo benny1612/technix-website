@@ -484,6 +484,11 @@ html[data-tx-theme=dark] .article-contact #contact-form .consent-sub{color:#b9c4
 #services .service-article-link { font-weight:700; text-decoration:none; }
 #services .service-article-link:hover { color:#e3b18e; }
 #services .service-article-link::after { transition:transform .2s ease; }
+/* Mobile: the arrow hops once when the lit line descends to the link's height. */
+@keyframes tx-arrow-hop { 35% { transform:translateX(-4px); } }
+@media(prefers-reduced-motion:no-preference) {
+ html:not(.technix-motion-off,.asw-no-animations) #services .service-article-link.tx-arrow-nudge::after { animation:tx-arrow-hop .55s ease; }
+}
 #services .service-article-link:hover::after, #services .service-article-link:focus-visible::after { transform:translateX(-4px); }
 @media(prefers-reduced-motion:reduce) { #services .service-article-link::after { transition:none; } }
 html.technix-motion-off #services .service-article-link::after, html.asw-no-animations #services .service-article-link::after { transition:none; }
