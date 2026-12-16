@@ -459,35 +459,3 @@ html[data-tx-theme=dark] .article-contact #contact-form .consent-sub{color:#b9c4
 @media (max-width:319px) {
   .site-header > .brand {--tx-brand-width:80px;gap:6px}
 }
-
-/* Decorative homepage scroll artwork. It never receives pointer or keyboard input. */
-.tx-home > .tx-scroll-art {
- position:absolute; left:0; top:0; width:100%; z-index:6;
- max-width:none; display:block; overflow:hidden; pointer-events:none; visibility:hidden;
- --tx-wire:#275d80; --tx-guide:#a6b6b1; --tx-rail:#b4c1bb; --tx-progress:#a04728;
- --tx-node:#edf0e9; --tx-node-outline:#a7b7b0;
- --tx-socket:#f5f6ef; --tx-socket-outline:#6d878b; --tx-well:#e4eae3; --tx-well-outline:#b0c0b7;
- --tx-pin:#172d32; --tx-powered:#f6e5d7; --tx-powered-well:#fff5ef; --tx-powered-outline:#bd795f;
-}
-html[data-tx-theme=dark] .tx-home > .tx-scroll-art {
- --tx-wire:#88b9e0; --tx-guide:#627f9d; --tx-rail:#536c86; --tx-progress:#e7a87a;
- --tx-node:#25364b; --tx-node-outline:#7890aa;
- --tx-socket:#273a50; --tx-socket-outline:#88a8c3; --tx-well:#172638; --tx-well-outline:#59758f;
- --tx-pin:#d8e8f6; --tx-powered:#55392c; --tx-powered-well:#2c292b; --tx-powered-outline:#ae7959;
-}
-.tx-home > .tx-scroll-art[data-ready=true] { visibility:visible; }
-.tx-scroll-art path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
-.tx-scroll-cable[data-active=false] { visibility:hidden; }
-.tx-scroll-guide { stroke:var(--tx-guide); stroke-width:1.1; opacity:.55; }
-.tx-scroll-wire { stroke:var(--tx-wire); stroke-width:3.3; stroke-dasharray:1 1; }
-.tx-scroll-track { stroke:var(--tx-rail); stroke-width:1; }
-.tx-scroll-line { stroke:var(--tx-progress); stroke-width:3; stroke-dasharray:1 1; }
-.tx-scroll-nodes circle { fill:var(--tx-node); stroke:var(--tx-node-outline); }
-.tx-scroll-nodes circle[data-filled=true] { fill:var(--tx-progress); stroke:var(--tx-progress); }
-.tx-scroll-socket rect { fill:var(--tx-socket); stroke:var(--tx-socket-outline); }
-.tx-scroll-socket circle { fill:var(--tx-well); stroke:var(--tx-well-outline); }
-.tx-scroll-socket path { stroke:var(--tx-pin); stroke-width:1.65; }
-.tx-scroll-socket[data-connected=true] rect { fill:var(--tx-powered); stroke:var(--tx-progress); }
-.tx-scroll-socket[data-connected=true] circle { fill:var(--tx-powered-well); stroke:var(--tx-powered-outline); }
-.tx-scroll-plug path { fill:var(--tx-wire); stroke:var(--tx-wire); stroke-width:1.4; }
-.tx-scroll-plug path + path { stroke:var(--tx-pin); }
