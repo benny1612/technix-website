@@ -480,6 +480,13 @@ html[data-tx-theme=dark] .article-contact #contact-form .consent-sub{color:#b9c4
 .tx-circuit-icon { display:block; inline-size:36px; block-size:36px; flex:none; color:var(--circuit-ink); }
 .tx-icon-accent { color:var(--circuit-accent); }
 #services .tx-circuit-services .service-article-link { margin-block-start:.8rem; }
+/* קרא עוד, option ג: bold copper text with a thin arrow at the end, no underline; the arrow slides on hover. */
+#services .service-article-link { font-weight:700; text-decoration:none; }
+#services .service-article-link:hover { color:#e3b18e; }
+#services .service-article-link::after { transition:transform .2s ease; }
+#services .service-article-link:hover::after, #services .service-article-link:focus-visible::after { transform:translateX(-4px); }
+@media(prefers-reduced-motion:reduce) { #services .service-article-link::after { transition:none; } }
+html.technix-motion-off #services .service-article-link::after, html.asw-no-animations #services .service-article-link::after { transition:none; }
 
 #process.tx-workflow { --circuit-ink:#eff6ff; --circuit-accent:#ffd0aa; --circuit-line:#61758a;
   color:var(--circuit-ink); background:radial-gradient(ellipse at 100% 10%,#253d52 0%,#172838 43%,#101a28 88%); padding-block:var(--section-space); }
@@ -500,7 +507,9 @@ html[data-tx-theme=dark] .article-contact #contact-form .consent-sub{color:#b9c4
 @media(min-width:840px) {
   .tx-service-rail { overflow:visible; }
   .tx-circuit-services { grid-template-columns:repeat(2,minmax(0,1fr)); inline-size:100%; gap:2.75rem var(--rail-gap); padding-block-end:0; }
-  .tx-circuit-services::before { inset:0; inline-size:auto; block-size:auto; background:linear-gradient(var(--circuit-line),var(--circuit-line)) 0 var(--tx-row1-y,.425rem)/100% 2px no-repeat,linear-gradient(var(--circuit-line),var(--circuit-line)) 0 var(--tx-row2-y,.425rem)/100% 2px no-repeat; }
+  /* Desktop: no circuit line; the icons replay on a timer instead. */
+  .tx-circuit-services::before, .tx-circuit-services::after { display:none; }
+  #services .tx-circuit-services article .tx-node { display:none; }
   #services .tx-circuit-services article { padding:1.4rem .22rem .35rem; }
   .tx-service-mark { block-size:44px; }
   .tx-service-mark .tx-node { inset-inline-start:.22rem; inset-block-start:0; }
@@ -581,9 +590,6 @@ html.technix-motion-off .site-header .menu-button span[aria-hidden=true],html.te
 /* Services axis: a lit front follows the scroll and fires each icon when it reaches its node. */
 .tx-circuit-services::after { content:""; position:absolute; pointer-events:none; border-radius:2px; background:var(--circuit-accent); box-shadow:0 0 12px 1px #f1ad8259; opacity:0; }
 html:not(.technix-motion-off,.asw-no-animations) .tx-circuit-services::after { opacity:1; inset-block-start:.9rem; inset-inline-start:.38rem; inline-size:2px; block-size:calc((100% - .9rem)*var(--tx-lit-frac,0)); }
-@media(min-width:840px) {
- html:not(.technix-motion-off,.asw-no-animations) .tx-circuit-services::after { inset:0; inline-size:auto; block-size:auto; background:linear-gradient(var(--circuit-accent),var(--circuit-accent)) 100% var(--tx-row1-y,.425rem)/calc(100%*var(--tx-lit-r1,0)) 2px no-repeat,linear-gradient(var(--circuit-accent),var(--circuit-accent)) 100% var(--tx-row2-y,.425rem)/calc(100%*var(--tx-lit-r2,0)) 2px no-repeat; box-shadow:none; filter:drop-shadow(0 0 5px #f1ad8259); }
-}
 #services .tx-circuit-services article .tx-node { transition:box-shadow .3s,border-color .3s; }
 #services .tx-circuit-services article.is-lit .tx-node { border-color:var(--circuit-accent); box-shadow:0 0 0 1px var(--circuit-accent),0 0 16px 2px #f1ad8266; }
 #services .tx-circuit-services article.is-lit .tx-circuit-icon { filter:drop-shadow(0 0 6px #f1ad8240); }

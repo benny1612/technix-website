@@ -220,37 +220,38 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  }
  function updateLit(){
   litRaf=0;
+  if(!motion()){axis.style.setProperty('--tx-lit-frac','1');railItems.forEach(i=>{i.classList.add('is-lit');trace(i);});return;}
+  if(wide.matches)return; // Desktop has no line; the icons replay on a timer instead.
   const r=axis.getBoundingClientRect();
-  const vertical=!wide.matches;
-  if(!motion()){axis.style.setProperty('--tx-lit-frac','1');axis.style.setProperty('--tx-lit-r1','1');axis.style.setProperty('--tx-lit-r2','1');railItems.forEach(i=>{i.classList.add('is-lit');trace(i);});return;}
-  if(vertical){
-   const front=innerHeight*.62;
-   const start=r.top+14,len=Math.max(r.height-14,1);
-   const frac=Math.max(0,Math.min(1,(front-start)/len));
-   axis.style.setProperty('--tx-lit-frac',frac.toFixed(4));
-   railItems.forEach(i=>{if(!lit.has(i)&&nodeReached(i,front,true,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
-  }else{
-   // Desktop 2x2: each row's line sweeps as that row scrolls into view, upper pair first.
-   const rtl=getComputedStyle(axis).direction==='rtl';
-   const total=Math.max(r.width,1);
-   const mid=Math.ceil(railItems.length/2);
-   [railItems.slice(0,mid),railItems.slice(mid)].forEach((set,row)=>{
-    if(!set.length)return;
-    const n=set[0].querySelector('.tx-node').getBoundingClientRect();
-    const center=n.top+n.height/2;
-    axis.style.setProperty(`--tx-row${row+1}-y`,`${(center-r.top-1).toFixed(1)}px`);
-    const p=Math.max(0,Math.min(1,(innerHeight*.8-center)/(innerHeight*.35)));
-    axis.style.setProperty(`--tx-lit-r${row+1}`,p.toFixed(4));
-    const edge=rtl?r.right-p*total:r.left+p*total;
-    set.forEach(i=>{if(!lit.has(i)&&nodeReached(i,edge,false,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
-   });
-  }
+  const front=innerHeight*.62;
+  const start=r.top+14,len=Math.max(r.height-14,1);
+  const frac=Math.max(0,Math.min(1,(front-start)/len));
+  axis.style.setProperty('--tx-lit-frac',frac.toFixed(4));
+  railItems.forEach(i=>{if(!lit.has(i)&&nodeReached(i,front,true,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
  }
  const queueLit=()=>{if(!litRaf)litRaf=requestAnimationFrame(updateLit);};
  window.addEventListener('scroll',queueLit,{passive:true});
  window.addEventListener('resize',queueLit,{passive:true});
  rail.addEventListener('scroll',queueLit,{passive:true});
  updateLit();
+ // Desktop: the icon draw animations replay every few seconds while the section is visible.
+ let replayTimer=0;
+ function replayAll(){
+  if(!wide.matches||!motion()||document.hidden)return;
+  railItems.forEach((item,i)=>setTimeout(()=>{
+   if(!wide.matches||!motion())return;
+   item.classList.remove('is-tracing');
+   void item.offsetWidth;
+   item.classList.add('is-tracing');
+  },i*160));
+ }
+ const servicesSec=document.getElementById('services');
+ const replayObserver=new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting){replayAll();if(!replayTimer)replayTimer=setInterval(replayAll,6000);}
+  else if(replayTimer){clearInterval(replayTimer);replayTimer=0;}
+ });
+ if(servicesSec)replayObserver.observe(servicesSec);
+ wide.addEventListener('change',()=>{if(!wide.matches&&replayTimer){clearInterval(replayTimer);replayTimer=0;}});
  // The active work card follows the viewport on mobile; desktop shows the full row.
  let raf=0,active=null;
  function updateSteps(){
