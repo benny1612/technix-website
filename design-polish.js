@@ -238,3 +238,82 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  if(steps.length)processObserver.observe(steps[0].parentElement);
  window.addEventListener('resize',queue,{passive:true});
 })();
+
+// Compact header only; keep the existing desktop menu and no-JS fallback.
+(() => {
+ const header=document.querySelector('.site-header');
+ const source=header?.querySelector('#navigation');
+ const opener=header?.querySelector('.menu-button');
+ if(!source||!opener||typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
+ const compact=matchMedia('(max-width:1150px)');
+ const root=document.documentElement;
+ const dialog=document.createElement('dialog');
+ dialog.id='tx-header-dialog';dialog.className='tx-header-dialog';dialog.setAttribute('aria-label','תפריט ראשי');
+ dialog.innerHTML=`<div class="tx-drawer-shade" aria-hidden="true"></div><div class="tx-drawer-panel"><nav class="tx-drawer-links" aria-label="ניווט ראשי"></nav></div><button type="button" class="tx-drawer-close" aria-label="סגירת תפריט" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>`;
+ const links=dialog.querySelector('.tx-drawer-links');
+ const closer=dialog.querySelector('.tx-drawer-close');
+ // Keep close first in Tab order while leaving it visually over the opener.
+ dialog.prepend(closer);
+ header.prepend(opener);
+ document.body.append(dialog);
+ const syncMode=()=>{
+  if(!compact.matches&&dialog.open)close();
+  opener.setAttribute('aria-controls',compact.matches?dialog.id:source.id);
+  if(compact.matches)opener.setAttribute('aria-haspopup','dialog');
+  else opener.removeAttribute('aria-haspopup');
+ };
+ function position(){
+  const r=opener.getBoundingClientRect();
+  dialog.style.setProperty('--tx-menu-top',`${Math.max(header.getBoundingClientRect().bottom,0)}px`);
+  dialog.style.setProperty('--tx-close-top',`${Math.max(r.top+(r.height-48)/2,0)}px`);
+  dialog.style.setProperty('--tx-close-right',`${Math.max(innerWidth-r.right+(r.width-48)/2,0)}px`);
+ }
+ function open(){
+  if(dialog.open)return;
+  source.classList.remove('is-open');
+  const copies=[...source.querySelectorAll('a[href]')].map((link,i)=>{
+   const copy=link.cloneNode(true);
+   copy.style.setProperty('--tx-menu-item',i);
+   return copy;
+  });
+  links.replaceChildren(...copies);
+  position();
+  opener.setAttribute('aria-expanded','true');
+  dialog.showModal();
+ }
+ function close(){
+  if(!dialog.open)return;
+  dialog.close();
+  opener.setAttribute('aria-expanded','false');
+  if(compact.matches)opener.focus({preventScroll:true});
+ }
+ opener.addEventListener('click',event=>{
+  if(!compact.matches)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  open();
+ },true);
+ closer.addEventListener('click',close);
+ dialog.querySelector('.tx-drawer-shade').addEventListener('click',close);
+ dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
+ dialog.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();return;}
+  if(event.key!=='Tab')return;
+  const last=links.lastElementChild;
+  if(!last)return;
+  if(event.shiftKey&&document.activeElement===closer){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();closer.focus();}
+ });
+ links.addEventListener('click',event=>{
+  const link=event.target.closest('a');if(!link)return;
+  const href=link.getAttribute('href');
+  close();
+  if(href.startsWith('#')&&href.length>1&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+   const target=document.getElementById(href.slice(1));
+   if(target){if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
+  }
+ });
+ compact.addEventListener('change',syncMode);
+ window.addEventListener('resize',()=>{if(dialog.open)position();},{passive:true});
+ syncMode();
+ root.classList.add('tx-drawer-ready');
+})();
