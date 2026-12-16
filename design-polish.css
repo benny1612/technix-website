@@ -177,15 +177,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(max-width:760px) and (prefers-reduced-motion:reduce){.client-card{transform:none}}
 
 /* Compact bulb switch, drawn for Technix. */
-.tx-theme-toggle{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:8px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
-.tx-theme-toggle svg{display:block;overflow:visible}.tx-bulb-lit{opacity:0}.tx-bulb-filament{transition:stroke .15s ease}
-.tx-theme-toggle.is-pulling svg{animation:tx-bulb-pull .15s ease-out}
-@keyframes tx-bulb-pull{50%{transform:translateY(3px)}100%{transform:translateY(0)}}
+.tx-theme-toggle{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
+.tx-theme-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.tx-bulb{display:block;position:relative;width:37px;height:37px;pointer-events:none}
+.tx-bulb svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.tx-bulb-tet{position:absolute;width:10px;height:12px;top:10px;left:13.5px}
+.tx-bulb-tet img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .2s}
+.tx-bulb-glass{transition:fill .42s,filter .42s}
+.tx-bulb-rays{opacity:0;transform:scale(.74);transform-origin:center;transition:opacity .35s,transform .48s}
+.tx-bulb-tet-night,html[data-tx-theme=dark] .tx-bulb-tet-day{opacity:0}
+html[data-tx-theme=dark] .tx-bulb-glass{fill:#f0cb831c;filter:drop-shadow(0 0 4px #f0cb83a1)}
+html[data-tx-theme=dark] .tx-bulb-rays{opacity:1;transform:scale(1)}
+html[data-tx-theme=dark] .tx-bulb-tet-night{opacity:1;transition-duration:.48s}
 @media(min-width:1151px){.site-header{gap:18px}.tx-theme-toggle{order:4}}
 @media(max-width:1150px){.tx-theme-toggle{position:absolute;left:63px;top:50%;transform:translateY(-50%)}.site-header>.brand{max-width:calc(100% - 92px)}}
 html[data-tx-theme=dark]{--paper:#17212f;--ink:#f0f5fc;--blue:#9ccfff;--orange:#9ccfff;--muted:#c0cede;--rule:#465970;--light:#202e42;--white:#24344a}
-html[data-tx-theme=dark] .tx-bulb-filament{stroke:#e3c27a;stroke-width:2}
-html[data-tx-theme=dark] .tx-bulb-lit{stroke:#e3c27a;opacity:1}
 html[data-tx-theme=dark] .site-header .brand img{mix-blend-mode:normal;filter:brightness(2.1) saturate(.55)}
 html[data-tx-theme=dark] .site-header.is-scrolled::before{background:linear-gradient(to bottom,rgba(32,46,66,.86),rgba(32,46,66,.82) 52%,rgba(32,46,66,.66) 68%,rgba(32,46,66,.34) 83%,rgba(32,46,66,0))}
 html[data-tx-theme=dark] .review-bar{background:#101a28;color:#f0f5fc}
@@ -201,8 +207,8 @@ html[data-tx-theme=dark] .mobile-contact a:first-child{background:var(--ink);col
 html[data-tx-theme=dark] #contact-form input,html[data-tx-theme=dark] #contact-form textarea{border-color:var(--rule)}
 html[data-tx-theme=dark] .gallery-controls button,html[data-tx-theme=dark] .reviews-controls button{color:var(--ink)}
 html[data-tx-theme=dark] .reviews-controls button::before{background:var(--ink)}
-@media(prefers-reduced-motion:reduce){.tx-theme-toggle.is-pulling svg{animation:none}.tx-bulb-filament{transition:none}}
-html.asw-no-animations .tx-theme-toggle svg,body.asw-no-animations .tx-theme-toggle svg{animation:none!important}
+@media(prefers-reduced-motion:reduce){.tx-theme-toggle :is(.tx-bulb-glass,.tx-bulb-rays,.tx-bulb-tet img){transition:none!important}}
+.asw-no-animations .tx-theme-toggle :is(.tx-bulb-glass,.tx-bulb-rays,.tx-bulb-tet img){transition:none!important}
 @media print{.tx-theme-toggle{display:none}}
 @media(max-width:1150px){.site-header .menu-button,.js .site-header .menu-button{width:44px;justify-content:center;justify-self:end}.tx-theme-toggle{left:64px}}
 html[data-tx-theme=dark] .client-card:nth-child(2) img{filter:brightness(1.7)}
