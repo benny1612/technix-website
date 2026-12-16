@@ -205,12 +205,46 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
 
  const steps=[...document.querySelectorAll('.tx-circuit-process [data-circuit-item]')];
  const trace=item=>item.classList.add('is-tracing');
- // Each service path draws once as it enters view; links never wait on motion.
- const serviceObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
-  if(!entry.isIntersecting)return;
-  trace(entry.target);serviceObserver.unobserve(entry.target);
- }),{threshold:.22});
- railItems.forEach(item=>serviceObserver.observe(item));
+ // A lit front follows the scroll along the axis; each icon draws once when the front reaches its node.
+ const axis=rail.querySelector('.tx-circuit-services');
+ const lit=new Set();
+ let litRaf=0;
+ function nodeReached(item,front,vertical,axisRect){
+  const n=item.querySelector('.tx-node').getBoundingClientRect();
+  if(vertical)return front>=n.top+n.height/2;
+  const rtl=getComputedStyle(axis).direction==='rtl';
+  return rtl?front<=n.left+n.width/2:front>=n.left+n.width/2;
+ }
+ function updateLit(){
+  litRaf=0;
+  const r=axis.getBoundingClientRect();
+  const vertical=!wide.matches;
+  if(!motion()){axis.style.setProperty('--tx-lit-frac','1');railItems.forEach(i=>{i.classList.add('is-lit');trace(i);});return;}
+  if(vertical){
+   const front=innerHeight*.62;
+   const start=r.top+14,len=Math.max(r.height-14,1);
+   const frac=Math.max(0,Math.min(1,(front-start)/len));
+   axis.style.setProperty('--tx-lit-frac',frac.toFixed(4));
+   railItems.forEach(i=>{if(!lit.has(i)&&nodeReached(i,front,true,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
+  }else{
+   // Desktop: the section's progress through the viewport drives the front across the rail.
+   const sec=document.getElementById('services').getBoundingClientRect();
+   const p=Math.max(0,Math.min(1,(innerHeight*.85-sec.top)/(innerHeight*.55)));
+   const railR=rail.getBoundingClientRect();
+   const rtl=getComputedStyle(axis).direction==='rtl';
+   const total=r.width;
+   const reach=p*(railR.width*1.02)+Math.abs(rail.scrollLeft);
+   const frac=Math.min(1,reach/total);
+   axis.style.setProperty('--tx-lit-frac',frac.toFixed(4));
+   const edge=rtl?r.right-frac*total:r.left+frac*total;
+   railItems.forEach(i=>{if(!lit.has(i)&&nodeReached(i,edge,false,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
+  }
+ }
+ const queueLit=()=>{if(!litRaf)litRaf=requestAnimationFrame(updateLit);};
+ window.addEventListener('scroll',queueLit,{passive:true});
+ window.addEventListener('resize',queueLit,{passive:true});
+ rail.addEventListener('scroll',queueLit,{passive:true});
+ updateLit();
  // The active work card follows the viewport on mobile; desktop shows the full row.
  let raf=0,active=null;
  function updateSteps(){
@@ -281,11 +315,19 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   opener.setAttribute('aria-expanded','true');
   dialog.showModal();
  }
- function close(){
-  if(!dialog.open)return;
-  dialog.close();
-  opener.setAttribute('aria-expanded','false');
+ let closing=0;
+ function finish(){
+  closing=0;dialog.classList.remove('tx-closing');
+  if(dialog.open)dialog.close();
   if(compact.matches)opener.focus({preventScroll:true});
+ }
+ function close(){
+  if(!dialog.open||closing)return;
+  opener.setAttribute('aria-expanded','false');
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('technix-motion-off')||root.classList.contains('asw-no-animations');
+  if(still){finish();return;}
+  dialog.classList.add('tx-closing');
+  closing=setTimeout(finish,250);
  }
  opener.addEventListener('click',event=>{
   if(!compact.matches)return;
