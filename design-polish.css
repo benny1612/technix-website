@@ -493,7 +493,7 @@ html.technix-motion-off #services .service-article-link::after, html.asw-no-anim
 #process .eyebrow { color:var(--circuit-accent); }
 .tx-circuit-process { --node-size:48px; --node-center:24px; --step-gap:1.45rem; position:relative; grid-template-columns:minmax(0,1fr); gap:var(--step-gap); margin-block:2rem 0; }
 .tx-circuit-process::before { content:""; position:absolute; inset-block:var(--node-center) calc(var(--node-center) + 1rem); inset-inline-start:calc(var(--node-center) - 1px); inline-size:2px; background:linear-gradient(var(--circuit-line) 86%,transparent); }
-#process .tx-circuit-process li { position:relative; z-index:0; display:grid; grid-template-columns:var(--node-size) minmax(0,1fr); gap:clamp(.65rem,2.3vw,1.5rem); min-inline-size:0; margin:0; padding:0; background:none; border:0; }
+#process .tx-circuit-process li { position:relative; z-index:1; /* keep the circuit line behind the step icons */ display:grid; grid-template-columns:var(--node-size) minmax(0,1fr); gap:clamp(.65rem,2.3vw,1.5rem); min-inline-size:0; margin:0; padding:0; background:none; border:0; }
 .tx-process-mark { display:grid; place-items:center; inline-size:var(--node-size); block-size:var(--node-size); border:1px solid #7189a2; border-radius:14px; color:var(--circuit-ink); background:#1b2c3d; }
 .tx-process-mark .tx-circuit-icon { inline-size:30px; block-size:30px; }
 .tx-process-card { overflow:hidden; border-radius:18px; color:var(--ink); background:var(--white); }
