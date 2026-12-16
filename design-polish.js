@@ -363,15 +363,20 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   opener.setAttribute('aria-expanded','true');
   dialog.showModal();
  }
- let closing=0;
+ let closing=0,focusTarget=null;
  function finish(){
   closing=0;dialog.classList.remove('tx-closing');
   if(dialog.open)dialog.close();
   if(themeToggle&&themeToggle.parentNode===dialog)header.append(themeToggle);
-  if(compact.matches)opener.focus({preventScroll:true});
+  if(focusTarget){
+   if(!focusTarget.hasAttribute('tabindex'))focusTarget.tabIndex=-1;
+   focusTarget.focus({preventScroll:true});
+   focusTarget=null;
+  }else if(compact.matches)opener.focus({preventScroll:true});
  }
- function close(){
+ function close(target=null){
   if(!dialog.open||closing)return;
+  focusTarget=target;
   opener.setAttribute('aria-expanded','false');
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('technix-motion-off')||root.classList.contains('asw-no-animations');
   if(still){finish();return;}
@@ -383,8 +388,8 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   event.preventDefault();event.stopImmediatePropagation();
   open();
  },true);
- closer.addEventListener('click',close);
- dialog.querySelector('.tx-drawer-shade').addEventListener('click',close);
+ closer.addEventListener('click',()=>close());
+ dialog.querySelector('.tx-drawer-shade').addEventListener('click',()=>close());
  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
  dialog.addEventListener('keydown',event=>{
   if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();return;}
@@ -399,11 +404,9 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  links.addEventListener('click',event=>{
   const link=event.target.closest('a');if(!link)return;
   const href=link.getAttribute('href');
-  close();
-  if(href.startsWith('#')&&href.length>1&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
-   const target=document.getElementById(href.slice(1));
-   if(target){if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
-  }
+  const inPage=href.startsWith('#')&&href.length>1&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey;
+  // The rest of the page remains inert until the modal finishes closing.
+  close(inPage?document.getElementById(href.slice(1)):null);
  });
  compact.addEventListener('change',syncMode);
  window.addEventListener('resize',()=>{if(dialog.open)position();},{passive:true});
