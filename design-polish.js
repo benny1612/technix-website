@@ -180,14 +180,15 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  if(!rail)return;
  const railItems=[...rail.querySelectorAll('[data-circuit-item]')];
  const nav=document.querySelector('.tx-service-nav');
- const back=nav.querySelector('[data-service-back]');
- const next=nav.querySelector('[data-service-forward]');
+ const back=nav?nav.querySelector('[data-service-back]'):null;
+ const next=nav?nav.querySelector('[data-service-forward]'):null;
  const wide=matchMedia('(min-width:840px)');
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  const motion=()=>!reduced.matches&&!document.documentElement.classList.contains('technix-motion-off');
  const railEdge=()=>rail.getBoundingClientRect().right;
  const activeColumn=()=>railItems.reduce((best,item,i)=>Math.abs(item.getBoundingClientRect().right-railEdge())<Math.abs(railItems[best].getBoundingClientRect().right-railEdge())?i:best,0);
  const updateNav=()=>{
+  if(!nav)return;
   nav.hidden=!wide.matches||rail.scrollWidth<=rail.clientWidth+2;
   back.setAttribute('aria-disabled',String(Math.abs(rail.scrollLeft)<2));
   next.setAttribute('aria-disabled',String(Math.abs(rail.scrollLeft)>=rail.scrollWidth-rail.clientWidth-2));
@@ -197,11 +198,13 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   const target=railItems[Math.max(0,Math.min(railItems.length-1,activeColumn()+step))];
   rail.scrollBy({left:target.getBoundingClientRect().right-railEdge(),behavior:motion()?'smooth':'instant'});
  };
- back.addEventListener('click',()=>move(back,-1));
- next.addEventListener('click',()=>move(next,1));
- rail.addEventListener('scroll',updateNav,{passive:true});
- new ResizeObserver(updateNav).observe(rail);
- updateNav();
+ if(nav){
+  back.addEventListener('click',()=>move(back,-1));
+  next.addEventListener('click',()=>move(next,1));
+  rail.addEventListener('scroll',updateNav,{passive:true});
+  new ResizeObserver(updateNav).observe(rail);
+  updateNav();
+ }
 
  const steps=[...document.querySelectorAll('.tx-circuit-process [data-circuit-item]')];
  const trace=item=>item.classList.add('is-tracing');
@@ -219,7 +222,7 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   litRaf=0;
   const r=axis.getBoundingClientRect();
   const vertical=!wide.matches;
-  if(!motion()){axis.style.setProperty('--tx-lit-frac','1');railItems.forEach(i=>{i.classList.add('is-lit');trace(i);});return;}
+  if(!motion()){axis.style.setProperty('--tx-lit-frac','1');axis.style.setProperty('--tx-lit-r1','1');axis.style.setProperty('--tx-lit-r2','1');railItems.forEach(i=>{i.classList.add('is-lit');trace(i);});return;}
   if(vertical){
    const front=innerHeight*.62;
    const start=r.top+14,len=Math.max(r.height-14,1);
@@ -227,17 +230,20 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
    axis.style.setProperty('--tx-lit-frac',frac.toFixed(4));
    railItems.forEach(i=>{if(!lit.has(i)&&nodeReached(i,front,true,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
   }else{
-   // Desktop: the section's progress through the viewport drives the front across the rail.
-   const sec=document.getElementById('services').getBoundingClientRect();
-   const p=Math.max(0,Math.min(1,(innerHeight*.85-sec.top)/(innerHeight*.55)));
-   const railR=rail.getBoundingClientRect();
+   // Desktop 2x2: each row's line sweeps as that row scrolls into view, upper pair first.
    const rtl=getComputedStyle(axis).direction==='rtl';
-   const total=r.width;
-   const reach=p*(railR.width*1.02)+Math.abs(rail.scrollLeft);
-   const frac=Math.min(1,reach/total);
-   axis.style.setProperty('--tx-lit-frac',frac.toFixed(4));
-   const edge=rtl?r.right-frac*total:r.left+frac*total;
-   railItems.forEach(i=>{if(!lit.has(i)&&nodeReached(i,edge,false,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
+   const total=Math.max(r.width,1);
+   const mid=Math.ceil(railItems.length/2);
+   [railItems.slice(0,mid),railItems.slice(mid)].forEach((set,row)=>{
+    if(!set.length)return;
+    const n=set[0].querySelector('.tx-node').getBoundingClientRect();
+    const center=n.top+n.height/2;
+    axis.style.setProperty(`--tx-row${row+1}-y`,`${(center-r.top-1).toFixed(1)}px`);
+    const p=Math.max(0,Math.min(1,(innerHeight*.8-center)/(innerHeight*.35)));
+    axis.style.setProperty(`--tx-lit-r${row+1}`,p.toFixed(4));
+    const edge=rtl?r.right-p*total:r.left+p*total;
+    set.forEach(i=>{if(!lit.has(i)&&nodeReached(i,edge,false,r)){lit.add(i);i.classList.add('is-lit');trace(i);}});
+   });
   }
  }
  const queueLit=()=>{if(!litRaf)litRaf=requestAnimationFrame(updateLit);};
@@ -286,6 +292,8 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  dialog.innerHTML=`<div class="tx-drawer-shade" aria-hidden="true"></div><div class="tx-drawer-panel"><nav class="tx-drawer-links" aria-label="ניווט ראשי"></nav></div><button type="button" class="tx-drawer-close" aria-label="סגירת תפריט" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>`;
  const links=dialog.querySelector('.tx-drawer-links');
  const closer=dialog.querySelector('.tx-drawer-close');
+ // The modal dialog makes the header inert, so the theme toggle moves inside while the menu is open.
+ const themeToggle=header.querySelector('.tx-theme-toggle');
  // Keep close first in Tab order while leaving it visually over the opener.
  dialog.prepend(closer);
  header.prepend(opener);
@@ -298,7 +306,9 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  };
  function position(){
   const r=opener.getBoundingClientRect();
-  dialog.style.setProperty('--tx-menu-top',`${Math.max(header.getBoundingClientRect().bottom,0)}px`);
+  const hr=header.getBoundingClientRect();
+  dialog.style.setProperty('--tx-menu-top',`${Math.max(hr.bottom,0)}px`);
+  dialog.style.setProperty('--tx-theme-top',`${Math.max(hr.top+(hr.height-44)/2,0)}px`);
   dialog.style.setProperty('--tx-close-top',`${Math.max(r.top+(r.height-48)/2,0)}px`);
   dialog.style.setProperty('--tx-close-right',`${Math.max(innerWidth-r.right+(r.width-48)/2,0)}px`);
  }
@@ -312,6 +322,7 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   });
   links.replaceChildren(...copies);
   position();
+  if(themeToggle)dialog.append(themeToggle);
   opener.setAttribute('aria-expanded','true');
   dialog.showModal();
  }
@@ -319,6 +330,7 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  function finish(){
   closing=0;dialog.classList.remove('tx-closing');
   if(dialog.open)dialog.close();
+  if(themeToggle&&themeToggle.parentNode===dialog)header.append(themeToggle);
   if(compact.matches)opener.focus({preventScroll:true});
  }
  function close(){
@@ -340,10 +352,12 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  dialog.addEventListener('keydown',event=>{
   if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();return;}
   if(event.key!=='Tab')return;
-  const last=links.lastElementChild;
-  if(!last)return;
-  if(event.shiftKey&&document.activeElement===closer){event.preventDefault();last.focus();}
-  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();closer.focus();}
+  const items=[closer,...links.querySelectorAll('a')];
+  if(themeToggle&&themeToggle.parentNode===dialog)items.push(themeToggle);
+  const at=items.indexOf(document.activeElement);
+  if(at<0)return;
+  event.preventDefault();
+  items[(at+(event.shiftKey?-1:1)+items.length)%items.length].focus();
  });
  links.addEventListener('click',event=>{
   const link=event.target.closest('a');if(!link)return;
