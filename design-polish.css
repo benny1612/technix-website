@@ -459,3 +459,7 @@ html[data-tx-theme=dark] .article-contact #contact-form .consent-sub{color:#b9c4
 @media (max-width:319px) {
   .site-header > .brand {--tx-brand-width:80px;gap:6px}
 }
+
+/* Keep keyboard focus clear of the fixed mobile contact bar (WCAG 2.2 Focus Not Obscured). */
+@media(max-width:760px){a,button,summary,input,textarea,select{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){html:has(:focus-visible){scroll-behavior:auto!important}}

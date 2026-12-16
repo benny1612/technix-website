@@ -37,7 +37,28 @@
  window.addEventListener('scroll',queueDock,{passive:true});window.addEventListener('resize',queueDock);
  matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',queueDock);
  if(menu)new MutationObserver(syncDock).observe(menu,{attributes:true,attributeFilter:['aria-expanded']});
- document.addEventListener('focusin',syncDock);document.addEventListener('focusout',()=>setTimeout(syncDock,0));
+ function clearDockedFocus(){
+  if(!dock||dock.hidden)return;
+  const el=document.activeElement;
+  if(!el||el===document.body||el===document.documentElement||dock.contains(el))return;
+  const r=el.getBoundingClientRect();
+  if(r.width===0&&r.height===0)return;
+  const d=dock.getBoundingClientRect();
+  const overlap=Math.min(r.bottom,d.bottom)-Math.max(r.top,d.top);
+  if(overlap<=0)return;
+  const header=document.querySelector('.site-header');
+  const clearance=(header?header.getBoundingClientRect().bottom:0)+8;
+  const delta=Math.min(r.bottom-d.top+12,Math.max(0,r.top-clearance));
+  if(delta>0)window.scrollBy({top:delta,behavior:'instant'});
+ }
+ document.addEventListener('focusin',event=>{
+  syncDock();
+  // Let native focus scrolling finish before checking the fixed bar.
+  if(event.target.matches(':focus-visible'))requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(document.activeElement===event.target)clearDockedFocus();
+  }));
+ });
+ document.addEventListener('focusout',()=>setTimeout(syncDock,0));
  document.addEventListener('click',()=>queueMicrotask(syncDock));
  // The widget is inserted after load; style changes tell us when its dialog opens.
  const widgetObserver=new MutationObserver(syncDock);
