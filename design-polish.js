@@ -137,3 +137,15 @@
   finally{btn.disabled=false;if(status.dataset.state==='error'&&!status.hidden&&!form.querySelector('[aria-invalid=true]')){status.tabIndex=-1;status.focus()}}
  });
 })();
+
+/* Match the accessible link text to the original Hebrew lettering in the lockup. */
+document.querySelectorAll('.site-header > .brand > span > small, .site-footer > .brand > span > small').forEach(label=>{
+ label.textContent='שירותי חשמל';
+ label.removeAttribute('dir');
+ label.removeAttribute('lang');
+});
+const footerDetails=document.querySelector('.site-footer > p');
+if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstChild.textContent.trim()==='טכניקס שירותי חשמל' && footerDetails.children[0]?.tagName==='BR'){
+ footerDetails.firstChild.remove();
+ footerDetails.children[0].remove();
+}
