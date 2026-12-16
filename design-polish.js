@@ -173,3 +173,68 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  footerDetails.firstChild.remove();
  footerDetails.children[0].remove();
 }
+
+// Homepage only. The original content remains visible with no JavaScript or motion.
+(() => {
+ const rail=document.querySelector('.tx-service-rail');
+ if(!rail)return;
+ const railItems=[...rail.querySelectorAll('[data-circuit-item]')];
+ const nav=document.querySelector('.tx-service-nav');
+ const back=nav.querySelector('[data-service-back]');
+ const next=nav.querySelector('[data-service-forward]');
+ const wide=matchMedia('(min-width:840px)');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ const motion=()=>!reduced.matches&&!document.documentElement.classList.contains('technix-motion-off');
+ const railEdge=()=>rail.getBoundingClientRect().right;
+ const activeColumn=()=>railItems.reduce((best,item,i)=>Math.abs(item.getBoundingClientRect().right-railEdge())<Math.abs(railItems[best].getBoundingClientRect().right-railEdge())?i:best,0);
+ const updateNav=()=>{
+  nav.hidden=!wide.matches||rail.scrollWidth<=rail.clientWidth+2;
+  back.setAttribute('aria-disabled',String(Math.abs(rail.scrollLeft)<2));
+  next.setAttribute('aria-disabled',String(Math.abs(rail.scrollLeft)>=rail.scrollWidth-rail.clientWidth-2));
+ };
+ const move=(button,step)=>{
+  if(button.getAttribute('aria-disabled')==='true')return;
+  const target=railItems[Math.max(0,Math.min(railItems.length-1,activeColumn()+step))];
+  rail.scrollBy({left:target.getBoundingClientRect().right-railEdge(),behavior:motion()?'smooth':'instant'});
+ };
+ back.addEventListener('click',()=>move(back,-1));
+ next.addEventListener('click',()=>move(next,1));
+ rail.addEventListener('scroll',updateNav,{passive:true});
+ new ResizeObserver(updateNav).observe(rail);
+ updateNav();
+
+ const steps=[...document.querySelectorAll('.tx-circuit-process [data-circuit-item]')];
+ const trace=item=>item.classList.add('is-tracing');
+ // Each service path draws once as it enters view; links never wait on motion.
+ const serviceObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(!entry.isIntersecting)return;
+  trace(entry.target);serviceObserver.unobserve(entry.target);
+ }),{threshold:.22});
+ railItems.forEach(item=>serviceObserver.observe(item));
+ // The active work card follows the viewport on mobile; desktop shows the full row.
+ let raf=0,active=null;
+ function updateSteps(){
+  raf=0;
+  const targetY=innerHeight*.44;
+  let best=null,distance=Infinity;
+  steps.forEach(step=>{
+   const rect=step.getBoundingClientRect();
+   if(rect.bottom<=0||rect.top>=innerHeight*.84)return;
+   if(wide.matches){trace(step);return;}
+   const delta=Math.abs(rect.top+Math.min(rect.height/2,70)-targetY);
+   if(delta<distance){distance=delta;best=step;}
+  });
+  if(active===best)return;
+  active?.classList.remove('is-current','is-tracing');
+  active=best;
+  if(active){active.classList.add('is-current');trace(active);}
+ }
+ const queue=()=>{if(!raf)raf=requestAnimationFrame(updateSteps);};
+ const processObserver=new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting){window.addEventListener('scroll',queue,{passive:true});}
+  else{window.removeEventListener('scroll',queue);}
+  queue();
+ });
+ if(steps.length)processObserver.observe(steps[0].parentElement);
+ window.addEventListener('resize',queue,{passive:true});
+})();
