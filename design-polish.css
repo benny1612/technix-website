@@ -515,6 +515,8 @@ html.technix-motion-off #services .service-article-link::after, html.asw-no-anim
   .tx-service-mark .tx-node { inset-inline-start:.22rem; inset-block-start:0; }
   .tx-circuit-process { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .tx-circuit-process::before { inset-block-start:calc(var(--node-center) - 1px); inset-inline:calc((100% - 2*var(--step-gap))/6); inline-size:auto; block-size:2px; background:var(--circuit-line); }
+  /* The lit front fills the track once the section reaches the top of the viewport. */
+  html:not(.technix-motion-off,.asw-no-animations) .tx-circuit-process::after { content:""; position:absolute; inset-block-start:calc(var(--node-center) - 1px); inset-inline-start:calc((100% - 2*var(--step-gap))/6); inline-size:calc((100% - (100% - 2*var(--step-gap))/3)*var(--tx-proc-frac,0)); block-size:2px; border-radius:2px; background:var(--circuit-accent); box-shadow:0 0 12px 1px #ffc59043; pointer-events:none; }
   #process .tx-circuit-process li { grid-template-columns:minmax(0,1fr); grid-template-rows:var(--node-size) 1fr; }
   .tx-process-mark { justify-self:center; }
 }

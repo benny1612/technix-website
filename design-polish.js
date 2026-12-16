@@ -261,7 +261,7 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   steps.forEach(step=>{
    const rect=step.getBoundingClientRect();
    if(rect.bottom<=0||rect.top>=innerHeight*.84)return;
-   if(wide.matches){trace(step);return;}
+   if(wide.matches){if(!motion())trace(step);return;}
    const delta=Math.abs(rect.top+Math.min(rect.height/2,70)-targetY);
    if(delta<distance){distance=delta;best=step;}
   });
@@ -271,6 +271,34 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   if(active){active.classList.add('is-current');trace(active);}
  }
  const queue=()=>{if(!raf)raf=requestAnimationFrame(updateSteps);};
+ // Desktop: when אופן העבודה reaches the top of the viewport, the line fills step by step.
+ const procAxis=document.querySelector('.tx-circuit-process');
+ let procPlayed=false,procRaf=0;
+ function procFire(){
+  procRaf=0;
+  if(procPlayed||!wide.matches||!motion()||!procAxis||!steps.length)return;
+  const sec=document.getElementById('process');
+  if(!sec||sec.getBoundingClientRect().top>130)return;
+  procPlayed=true;
+  const marks=steps.map(s=>({s,rect:s.querySelector('.tx-process-mark').getBoundingClientRect()}));
+  const rtl=getComputedStyle(procAxis).direction==='rtl';
+  const first=rtl?marks[0]:marks[marks.length-1],last=rtl?marks[marks.length-1]:marks[0];
+  const x1=first.rect.left+first.rect.width/2,x3=last.rect.left+last.rect.width/2;
+  const t0=performance.now(),dur=2400;
+  const tick=t=>{
+   const p=Math.min(1,(t-t0)/dur);
+   procAxis.style.setProperty('--tx-proc-frac',p.toFixed(4));
+   const edge=x1+(x3-x1)*p;
+   marks.forEach(({s,rect})=>{const cx=rect.left+rect.width/2;
+    if((x3<=x1?edge<=cx:edge>=cx)&&!s.classList.contains('is-current')){s.classList.add('is-current');trace(s);}});
+   if(p<1)requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+ }
+ const queueProc=()=>{if(!procRaf)procRaf=requestAnimationFrame(procFire);};
+ window.addEventListener('scroll',queueProc,{passive:true});
+ window.addEventListener('resize',queueProc,{passive:true});
+ queueProc();
  const processObserver=new IntersectionObserver(([entry])=>{
   if(entry.isIntersecting){window.addEventListener('scroll',queue,{passive:true});}
   else{window.removeEventListener('scroll',queue);}
