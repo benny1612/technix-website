@@ -611,7 +611,7 @@ html.technix-motion-off #services .tx-circuit-services article .tx-node,html.asw
  html[data-tx-theme=dark] .site-header.is-scrolled::before { background:rgba(32,46,66,.68); }
 }
 
-/* Homepage hero: two narrow light bands move right to left, once. */
+/* Homepage headline and 404 digits: two narrow light bands move right to left, once. */
 @property --tx-hero-sweep-offset {
  syntax:"<percentage>";
  inherits:false;
@@ -622,31 +622,38 @@ html.technix-motion-off #services .tx-circuit-services article .tx-node,html.asw
 }
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  html:not(.technix-motion-off,.asw-no-animations) .hero #hero-title > span {
+  html:not(.technix-motion-off,.asw-no-animations) .hero #hero-title > span,
+  html:not(.technix-motion-off,.asw-no-animations) .nf .nf-code {
    --tx-hero-sweep-first:calc(116% + var(--tx-hero-sweep-offset, 0%));
    --tx-hero-sweep-second:calc(139% + var(--tx-hero-sweep-offset, 0%));
    --tx-hero-sweep-edge:#173f57;
    --tx-hero-sweep-teal:#007f8b;
    --tx-hero-sweep-blue:#176ad0;
    width:fit-content;
-   background-color:var(--blue);
+   background-color:var(--tx-sweep-base,var(--blue));
    background-image:linear-gradient(99deg,
-    var(--blue) calc(var(--tx-hero-sweep-first) - 8%),
+    var(--tx-sweep-base,var(--blue)) calc(var(--tx-hero-sweep-first) - 8%),
     var(--tx-hero-sweep-edge) calc(var(--tx-hero-sweep-first) - 4.64%),
     var(--tx-hero-sweep-teal) calc(var(--tx-hero-sweep-first) - 1.2%),
     var(--tx-hero-sweep-teal) calc(var(--tx-hero-sweep-first) + 1.36%),
     var(--tx-hero-sweep-edge) calc(var(--tx-hero-sweep-first) + 4.64%),
-    var(--blue) calc(var(--tx-hero-sweep-first) + 8%),
-    var(--blue) calc(var(--tx-hero-sweep-second) - 8%),
+    var(--tx-sweep-base,var(--blue)) calc(var(--tx-hero-sweep-first) + 8%),
+    var(--tx-sweep-base,var(--blue)) calc(var(--tx-hero-sweep-second) - 8%),
     var(--tx-hero-sweep-edge) calc(var(--tx-hero-sweep-second) - 4.64%),
     var(--tx-hero-sweep-blue) calc(var(--tx-hero-sweep-second) - 1.2%),
     var(--tx-hero-sweep-blue) calc(var(--tx-hero-sweep-second) + 1.36%),
     var(--tx-hero-sweep-edge) calc(var(--tx-hero-sweep-second) + 4.64%),
-    var(--blue) calc(var(--tx-hero-sweep-second) + 8%));
+    var(--tx-sweep-base,var(--blue)) calc(var(--tx-hero-sweep-second) + 8%));
    -webkit-background-clip:text;
    background-clip:text;
    color:transparent;
    animation:tx-hero-two-pulses 2.1s linear 160ms 1;
+  }
+  html:not(.technix-motion-off,.asw-no-animations) .nf .nf-code {
+   --tx-sweep-base:#f0b36b;
+   --tx-hero-sweep-edge:#ffe0a8;
+   --tx-hero-sweep-teal:#c7f5fc;
+   --tx-hero-sweep-blue:#b5e2ff;
   }
   html[data-tx-theme=dark]:not(.technix-motion-off,.asw-no-animations) .hero #hero-title > span {
    --tx-hero-sweep-edge:#78a8d1;
@@ -654,4 +661,10 @@ html.technix-motion-off #services .tx-circuit-services article .tx-node,html.asw
    --tx-hero-sweep-blue:#b5e2ff;
   }
  }
+}
+/* The contact dock recedes before the footer; keep the legal links beside, not above, the accessibility button. */
+@media (max-width: 760px) {
+  .site-footer { padding-bottom: calc(40px + env(safe-area-inset-bottom)) !important; }
+  .site-footer .footer-policies { padding-inline-end: 54px; }
+  .tx-dock-visible .site-footer { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
 }
