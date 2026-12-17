@@ -38,14 +38,29 @@ function seoStatic(path){
   if(BIN[path]){const b=Uint8Array.from(atob(BIN[path][1]),c=>c.charCodeAt(0));return new Response(b,{headers:{'Content-Type':BIN[path][0],'Cache-Control':'public, max-age=86400'}})}
   return null;
 }
+// Resolve the existing preference before the styles paint; no extra request.
+// The CSP hash permits only these exact script bytes, not general inline JS.
+const THEME_BOOT = `(()=>{let saved;try{saved=localStorage.getItem('technix-theme')}catch(_){}const theme=saved==='dark'||(saved!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';const root=document.documentElement;root.dataset.txTheme=theme;root.style.colorScheme=theme;})();`;
+const THEME_BOOT_SHA = "'sha256-Kzq/wuWXh03Pc6j8/b5E+2aWGzRCcdek4pc3hflvOI8='";
+const prepareTheme = {element(el){
+  if(el.getAttribute('http-equiv')?.toLowerCase()!=='content-security-policy')return;
+  const policy=el.getAttribute('content');
+  const scripts=/(^|;)(\s*script-src)(?=\s|;|$)([^;]*)/i;
+  if(!policy||!scripts.test(policy))return;
+  el.setAttribute('content',policy.replace(scripts,`$1$2$3 ${THEME_BOOT_SHA}`));
+  el.after(`<script id="tx-theme-boot">${THEME_BOOT}</script>`,{html:true});
+}};
 async function serveAsset(request,env){
   const res=await env.ASSETS.fetch(request);
-  if(request.method!=='GET'||res.status!==200||!(res.headers.get('Content-Type')||'').startsWith('text/html'))return res;
+  if(request.method!=='GET'||![200,404].includes(res.status)||!(res.headers.get('Content-Type')||'').startsWith('text/html'))return res;
   const path=new URL(request.url).pathname;
-  return new HTMLRewriter()
+  const rewriter=new HTMLRewriter();
+  // The standalone research page does not use the shared site theme.
+  if(!/^\/research(?:\.html)?\/?$/.test(path))rewriter.on('head meta[http-equiv]',prepareTheme);
+  if(res.status===200)rewriter
     .on('link[rel="icon"]',{element(e){if((e.getAttribute('href')||'').startsWith('data:'))e.remove()}})
-    .on('head',{element(e){e.append(headExtras(path),{html:true})}})
-    .transform(res);
+    .on('head',{element(e){e.append(headExtras(path),{html:true})}});
+  return rewriter.transform(res);
 }
 export default {async fetch(request,env) {
   const url=new URL(request.url);
