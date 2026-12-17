@@ -329,6 +329,10 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  dialog.innerHTML=`<div class="tx-drawer-shade" aria-hidden="true"></div><div class="tx-drawer-panel"><nav class="tx-drawer-links" aria-label="ניווט ראשי"></nav></div><button type="button" class="tx-drawer-close" aria-label="סגירת תפריט" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>`;
  const links=dialog.querySelector('.tx-drawer-links');
  const closer=dialog.querySelector('.tx-drawer-close');
+ const panel=dialog.querySelector('.tx-drawer-panel');
+ const shade=dialog.querySelector('.tx-drawer-shade');
+ const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+ const motionOff=()=>reducedMotion.matches||root.classList.contains('technix-motion-off')||root.classList.contains('asw-no-animations')||typeof panel.animate!=='function';
  // The modal dialog makes the header inert, so the theme toggle moves inside while the menu is open.
  const themeToggle=header.querySelector('.tx-theme-toggle');
  // Keep close first in Tab order while leaving it visually over the opener.
@@ -336,7 +340,7 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  header.prepend(opener);
  document.body.append(dialog);
  const syncMode=()=>{
-  if(!compact.matches&&dialog.open)close();
+  if(!compact.matches&&dialog.open){opener.setAttribute('aria-expanded','false');finish();}
   opener.setAttribute('aria-controls',compact.matches?dialog.id:source.id);
   if(compact.matches)opener.setAttribute('aria-haspopup','dialog');
   else opener.removeAttribute('aria-haspopup');
@@ -352,21 +356,30 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
  function open(){
   if(dialog.open)return;
   source.classList.remove('is-open');
-  const copies=[...source.querySelectorAll('a[href]')].map((link,i)=>{
-   const copy=link.cloneNode(true);
-   copy.style.setProperty('--tx-menu-item',i);
-   return copy;
-  });
+  const copies=[...source.querySelectorAll('a[href]')].map(link=>link.cloneNode(true));
   links.replaceChildren(...copies);
   position();
   if(themeToggle)dialog.append(themeToggle);
   opener.setAttribute('aria-expanded','true');
   dialog.showModal();
+  if(motionOff())return;
+  const glide='cubic-bezier(.22,1,.36,1)';
+  const total=Math.max(320,410+(copies.length-1)*50);
+  const play=(node,frames,{duration,easing,delay=0})=>node.animate(frames,{
+   duration,easing,delay,endDelay:total-duration-delay,fill:'both'
+  });
+  motion=[
+   play(panel,[{transform:'translateX(100%)'},{transform:'none'}],{duration:320,easing:glide}),
+   play(shade,[{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'}),
+   ...copies.map((link,i)=>play(link,[{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'none'}],{delay:70+i*50,duration:340,easing:glide}))
+  ];
  }
- let closing=0,focusTarget=null;
+ let closing=false,focusTarget=null,motion=[];
+ function clearMotion(){motion.forEach(animation=>animation.cancel());motion=[];}
  function finish(){
-  closing=0;dialog.classList.remove('tx-closing');
+  closing=false;dialog.classList.remove('tx-closing');
   if(dialog.open)dialog.close();
+  clearMotion();
   if(themeToggle&&themeToggle.parentNode===dialog)header.append(themeToggle);
   if(focusTarget){
    if(!focusTarget.hasAttribute('tabindex'))focusTarget.tabIndex=-1;
@@ -378,10 +391,19 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   if(!dialog.open||closing)return;
   focusTarget=target;
   opener.setAttribute('aria-expanded','false');
-  const still=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('technix-motion-off')||root.classList.contains('asw-no-animations');
-  if(still){finish();return;}
+  const elapsed=Math.max(0,...motion.map(animation=>Number(animation.currentTime)||0));
+  if(motionOff()||!elapsed){finish();return;}
+  closing=true;
   dialog.classList.add('tx-closing');
-  closing=setTimeout(finish,250);
+  // Put the original keyframes on the same clock and run that clock backwards.
+  // Starting at the current frame also lets a quick tap reverse mid-opening.
+  const reversed=motion.map(animation=>{
+   animation.playbackRate=-1;
+   animation.currentTime=elapsed;
+   animation.play();
+   return animation.finished;
+  });
+  Promise.all(reversed).then(()=>{if(closing)finish();},()=>{});
  }
  opener.addEventListener('click',event=>{
   if(!compact.matches)return;
@@ -389,10 +411,11 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   open();
  },true);
  closer.addEventListener('click',()=>close());
- dialog.querySelector('.tx-drawer-shade').addEventListener('click',()=>close());
+ shade.addEventListener('click',()=>close());
  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
  dialog.addEventListener('keydown',event=>{
   if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();return;}
+  if(closing){if(['Tab','Enter',' '].includes(event.key))event.preventDefault();return;}
   if(event.key!=='Tab')return;
   const items=[closer,...links.querySelectorAll('a')];
   if(themeToggle&&themeToggle.parentNode===dialog)items.push(themeToggle);
@@ -401,13 +424,20 @@ if(footerDetails?.firstChild?.nodeType===Node.TEXT_NODE && footerDetails.firstCh
   event.preventDefault();
   items[(at+(event.shiftKey?-1:1)+items.length)%items.length].focus();
  });
+ links.addEventListener('focusin',event=>{
+  if(!closing&&event.target.matches('a:focus-visible'))motion.forEach(animation=>animation.finish());
+ });
  links.addEventListener('click',event=>{
+  if(closing){event.preventDefault();return;}
   const link=event.target.closest('a');if(!link)return;
   const href=link.getAttribute('href');
   const inPage=href.startsWith('#')&&href.length>1&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey;
   // The rest of the page remains inert until the modal finishes closing.
   close(inPage?document.getElementById(href.slice(1)):null);
  });
+ const syncMotion=()=>{if(motion.length&&motionOff()){if(closing)finish();else clearMotion();}};
+ reducedMotion.addEventListener('change',syncMotion);
+ new MutationObserver(syncMotion).observe(root,{attributes:true,attributeFilter:['class']});
  compact.addEventListener('change',syncMode);
  window.addEventListener('resize',()=>{if(dialog.open)position();},{passive:true});
  syncMode();
